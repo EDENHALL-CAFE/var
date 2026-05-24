@@ -1,15 +1,14 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Campo Vectorial AR Avanzado</title>
+<title>Campo Vectorial AR Profesional</title>
 
-<!-- AFRAME -->
 <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
 
-<!-- ARJS -->
 <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
 
 <style>
@@ -17,50 +16,7 @@
 body{
     margin:0;
     overflow:hidden;
-    font-family:Arial;
-}
-
-.panel{
-
-    position:absolute;
-    top:10px;
-    left:10px;
-    z-index:999;
-
-    width:320px;
-
-    background:rgba(0,0,0,.75);
-
-    color:white;
-
-    padding:15px;
-
-    border-radius:12px;
-
-    border:1px solid #3399ff;
-
-    backdrop-filter:blur(5px);
-
-}
-
-.panel h2{
-    margin:0 0 10px 0;
-    color:#55bbff;
-}
-
-.ec{
-    background:rgba(255,255,255,.05);
-    padding:10px;
-    border-left:4px solid orange;
-    margin-top:10px;
-    font-family:monospace;
-    font-size:13px;
-}
-
-.info{
-    margin-top:10px;
-    font-size:13px;
-    color:#cccccc;
+    background:black;
 }
 
 </style>
@@ -69,46 +25,20 @@ body{
 
 <body>
 
-<div class="panel">
-
-<h2>CAMPO VECTORIAL AR</h2>
-
-<div class="ec">
-
-F(x,y,z)=
-(x+2y)i +
-(yz+1)j +
-(x-y²)k
-
-</div>
-
-<div class="info">
-
-• Cámara AR en tiempo real<br>
-• Campo vectorial 3D<br>
-• Colores por magnitud<br>
-• Flechas dinámicas<br>
-• Flujo animado<br>
-• Partículas<br>
-• Visualización científica
-
-</div>
-
-</div>
-
 <a-scene
 
 embedded
 
-vr-mode-ui="enabled: false"
+vr-mode-ui="enabled:false"
 
 renderer="
 antialias:true;
 alpha:true;
-logarithmicDepthBuffer:true;
+physicallyCorrectLights:true;
 "
 
 arjs="
+trackingMethod:best;
 sourceType:webcam;
 debugUIEnabled:false;
 "
@@ -119,17 +49,22 @@ debugUIEnabled:false;
 
 <script>
 
-///////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////
 // ESCENA
-///////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////
 
-const scene = document.querySelector('a-scene');
+const scene =
+document.querySelector('a-scene');
 
-///////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////
 // ECUACION ORIGINAL
-///////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////
 
-function campoVectorial(x,y,z){
+function campo(x,y,z){
+
+    ////////////////////////////////////////////////////////
+    // ECUACION ORIGINAL EXACTA
+    ////////////////////////////////////////////////////////
 
     let u = x + 2*y;
 
@@ -137,9 +72,9 @@ function campoVectorial(x,y,z){
 
     let w = x - y*y;
 
-    ///////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////////
     // MAGNITUD
-    ///////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////////
 
     let mag = Math.sqrt(
         u*u +
@@ -147,23 +82,21 @@ function campoVectorial(x,y,z){
         w*w
     );
 
-    ///////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////////
     // NORMALIZACION
-    ///////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////////
 
     let nu = u/mag;
+
     let nv = v/mag;
+
     let nw = w/mag;
 
     return {
 
-        u,
-        v,
-        w,
+        u,v,w,
 
-        nu,
-        nv,
-        nw,
+        nu,nv,nw,
 
         mag
 
@@ -171,62 +104,72 @@ function campoVectorial(x,y,z){
 
 }
 
-///////////////////////////////////////////////////////////
-// COLOR SEGUN MAGNITUD
-///////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////
+// COLOR POR MAGNITUD
+////////////////////////////////////////////////////////////
 
-function colorMagnitud(mag){
+function obtenerColor(m){
 
-    if(mag < 2){
+    ////////////////////////////////////////////////////////
+    // GRADIENTE CIENTIFICO
+    ////////////////////////////////////////////////////////
 
-        return "#00aaff";
+    if(m < 2){
 
-    }else if(mag < 5){
+        return "#2563eb";
 
-        return "#00ff99";
+    }else if(m < 4){
 
-    }else if(mag < 9){
+        return "#06b6d4";
 
-        return "#ffee00";
+    }else if(m < 7){
+
+        return "#22c55e";
+
+    }else if(m < 10){
+
+        return "#eab308";
 
     }else{
 
-        return "#ff5533";
+        return "#ef4444";
 
     }
 
 }
 
-///////////////////////////////////////////////////////////
-// CREAR FLECHAS
-///////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////
+// CREAR VECTOR
+////////////////////////////////////////////////////////////
 
-function crearFlecha(x,y,z,F){
+function crearVector(x,y,z,F){
 
-    ///////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////////
     // COLOR
-    ///////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////////
 
     let color =
-    colorMagnitud(F.mag);
+    obtenerColor(F.mag);
 
-    ///////////////////////////////////////////////////////
-    // LONGITUD DINAMICA
-    ///////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////////
+    // LONGITUD CONTROLADA
+    ////////////////////////////////////////////////////////
 
-    let longitud =
+    let largo =
     Math.min(
-        0.65,
-        0.15 + F.mag*0.03
+        0.28,
+        0.10 + F.mag*0.012
     );
 
-    ///////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////////
     // ROTACIONES
-    ///////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////////
 
     let yaw =
-    Math.atan2(F.nu,F.nw)
-    *180/Math.PI;
+    Math.atan2(
+        F.nu,
+        F.nw
+    ) * 180/Math.PI;
 
     let pitch =
     Math.atan2(
@@ -235,178 +178,204 @@ function crearFlecha(x,y,z,F){
             F.nu*F.nu +
             F.nw*F.nw
         )
-    )*180/Math.PI;
+    ) * 180/Math.PI;
 
-    ///////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////////
     // CUERPO
-    ///////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////////
 
-    let cuerpo =
+    let body =
     document.createElement(
         'a-cylinder'
     );
 
-    cuerpo.setAttribute(
-        'position',
-
-        `${x + F.nu*0.12}
-         ${y + F.nv*0.12}
-         ${z + F.nw*0.12}`
-    );
-
-    cuerpo.setAttribute(
+    body.setAttribute(
         'radius',
-        0.015
+        0.008
     );
 
-    cuerpo.setAttribute(
+    body.setAttribute(
         'height',
-        longitud
+        largo
     );
 
-    cuerpo.setAttribute(
-        'rotation',
-        `${-pitch} ${yaw} 0`
-    );
-
-    cuerpo.setAttribute(
+    body.setAttribute(
         'color',
         color
     );
 
-    ///////////////////////////////////////////////////////
-    // BRILLO
-    ///////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////////
+    // POSICION
+    ////////////////////////////////////////////////////////
 
-    cuerpo.setAttribute(
-        'material',
-        'emissive:'+color+
-        '; emissiveIntensity:0.7'
+    body.setAttribute(
+
+        'position',
+
+        `
+        ${x + F.nu*largo*0.5}
+        ${y + F.nv*largo*0.5}
+        ${z + F.nw*largo*0.5}
+        `
     );
 
-    ///////////////////////////////////////////////////////
-    // PUNTA
-    ///////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////////
+    // ROTACION
+    ////////////////////////////////////////////////////////
 
-    let punta =
+    body.setAttribute(
+        'rotation',
+        `${-pitch} ${yaw} 0`
+    );
+
+    ////////////////////////////////////////////////////////
+    // MATERIAL
+    ////////////////////////////////////////////////////////
+
+    body.setAttribute(
+
+        'material',
+
+        `
+        emissive:${color};
+        emissiveIntensity:0.8;
+        transparent:true;
+        opacity:0.9;
+        roughness:0.25;
+        metalness:0.15;
+        `
+    );
+
+    ////////////////////////////////////////////////////////
+    // PUNTA
+    ////////////////////////////////////////////////////////
+
+    let cone =
     document.createElement(
         'a-cone'
     );
 
-    punta.setAttribute(
-        'position',
-
-        `${x + F.nu*(longitud*0.7)}
-         ${y + F.nv*(longitud*0.7)}
-         ${z + F.nw*(longitud*0.7)}`
-    );
-
-    punta.setAttribute(
+    cone.setAttribute(
         'radius-bottom',
-        0.045
+        0.025
     );
 
-    punta.setAttribute(
+    cone.setAttribute(
         'height',
-        0.12
+        0.06
     );
 
-    punta.setAttribute(
-        'rotation',
-        `${-pitch} ${yaw} 0`
-    );
-
-    punta.setAttribute(
+    cone.setAttribute(
         'color',
         color
     );
 
-    punta.setAttribute(
-        'material',
-        'emissive:'+color+
-        '; emissiveIntensity:1'
+    cone.setAttribute(
+
+        'position',
+
+        `
+        ${x + F.nu*largo}
+        ${y + F.nv*largo}
+        ${z + F.nw*largo}
+        `
     );
 
-    ///////////////////////////////////////////////////////
-    // PARTICULA CENTRAL
-    ///////////////////////////////////////////////////////
+    cone.setAttribute(
+        'rotation',
+        `${-pitch} ${yaw} 0`
+    );
 
-    let esfera =
+    cone.setAttribute(
+
+        'material',
+
+        `
+        emissive:${color};
+        emissiveIntensity:1.2;
+        transparent:true;
+        opacity:0.95;
+        `
+    );
+
+    ////////////////////////////////////////////////////////
+    // NODO CENTRAL
+    ////////////////////////////////////////////////////////
+
+    let node =
     document.createElement(
         'a-sphere'
     );
 
-    esfera.setAttribute(
-        'position',
-        `${x} ${y} ${z}`
-    );
-
-    esfera.setAttribute(
+    node.setAttribute(
         'radius',
-        0.018
+        0.012
     );
 
-    esfera.setAttribute(
+    node.setAttribute(
         'color',
         '#ffffff'
     );
 
-    ///////////////////////////////////////////////////////
-    // ANIMACION
-    ///////////////////////////////////////////////////////
+    node.setAttribute(
+        'position',
+        `${x} ${y} ${z}`
+    );
 
-    esfera.setAttribute(
-        'animation',
+    node.setAttribute(
+
+        'material',
 
         `
-        property:scale;
-        dir:alternate;
-        dur:1200;
-        loop:true;
-        to:1.8 1.8 1.8;
+        emissive:#ffffff;
+        emissiveIntensity:0.7;
         `
     );
 
-    ///////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////////
     // AGREGAR
-    ///////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////////
 
-    scene.appendChild(cuerpo);
+    scene.appendChild(body);
 
-    scene.appendChild(punta);
+    scene.appendChild(cone);
 
-    scene.appendChild(esfera);
+    scene.appendChild(node);
 
 }
 
-///////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////
 // GENERAR CAMPO VECTORIAL
-///////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////
 
-for(let x=-2;x<=2;x+=0.45){
+////////////////////////////////////////////////////////////
+// ESPACIADO MAS LIMPIO
+////////////////////////////////////////////////////////////
 
-    for(let y=-2;y<=2;y+=0.45){
+for(let x=-1.8;x<=1.8;x+=0.45){
 
-        for(let z=-2;z<=2;z+=0.45){
+    for(let y=-1.8;y<=1.8;y+=0.45){
 
-            ///////////////////////////////////////////////////
-            // ECUACION ORIGINAL
-            ///////////////////////////////////////////////////
+        for(let z=-1.8;z<=1.8;z+=0.45){
+
+            //////////////////////////////////////////////////
+            // CAMPO
+            //////////////////////////////////////////////////
 
             let F =
-            campoVectorial(x,y,z);
+            campo(x,y,z);
 
-            ///////////////////////////////////////////////////
-            // POSICION AR
-            ///////////////////////////////////////////////////
+            //////////////////////////////////////////////////
+            // POSICION FINAL
+            //////////////////////////////////////////////////
 
-            crearFlecha(
+            crearVector(
 
                 x,
 
                 y,
 
-                z - 5,
+                z - 4.5,
 
                 F
 
@@ -418,16 +387,20 @@ for(let x=-2;x<=2;x+=0.45){
 
 }
 
-///////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////
 // PARTICULAS DE FLUJO
-///////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////
 
-for(let i=0;i<120;i++){
+for(let i=0;i<220;i++){
 
     let p =
     document.createElement(
         'a-sphere'
     );
+
+    ////////////////////////////////////////////////////////
+    // POSICIONES
+    ////////////////////////////////////////////////////////
 
     let px =
     (Math.random()-0.5)*4;
@@ -436,44 +409,58 @@ for(let i=0;i<120;i++){
     (Math.random()-0.5)*4;
 
     let pz =
-    -5 + (Math.random()-0.5)*4;
+    -4.5 + (Math.random()-0.5)*4;
+
+    ////////////////////////////////////////////////////////
+    // VISUAL
+    ////////////////////////////////////////////////////////
+
+    p.setAttribute(
+        'radius',
+        0.004
+    );
+
+    p.setAttribute(
+        'color',
+        '#ffffff'
+    );
+
+    p.setAttribute(
+
+        'material',
+
+        `
+        emissive:#ffffff;
+        emissiveIntensity:1;
+        opacity:0.65;
+        transparent:true;
+        `
+    );
 
     p.setAttribute(
         'position',
         `${px} ${py} ${pz}`
     );
 
-    p.setAttribute(
-        'radius',
-        0.01
-    );
+    ////////////////////////////////////////////////////////
+    // ANIMACION SUAVE
+    ////////////////////////////////////////////////////////
 
     p.setAttribute(
-        'color',
-        '#66ccff'
-    );
 
-    p.setAttribute(
-        'material',
-        'emissive:#66ccff'
-    );
-
-    ///////////////////////////////////////////////////////
-    // MOVIMIENTO
-    ///////////////////////////////////////////////////////
-
-    p.setAttribute(
         'animation',
 
         `
         property:position;
         dir:alternate;
-        dur:${2000 + Math.random()*3000};
+        dur:${2500 + Math.random()*3500};
         loop:true;
+        easing:linear;
+
         to:
-        ${px + (Math.random()-0.5)}
-        ${py + (Math.random()-0.5)}
-        ${pz + (Math.random()-0.5)}
+        ${px + (Math.random()-0.5)*0.6}
+        ${py + (Math.random()-0.5)*0.6}
+        ${pz + (Math.random()-0.5)*0.6}
         `
     );
 
